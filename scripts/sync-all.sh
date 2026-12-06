@@ -204,11 +204,13 @@ sync_socratic_tutor() {
 sync_rex() {
   command -v rex >/dev/null 2>&1 || { skip rex 'CLI not installed'; return; }
 
+  # Rex supports claude, codex, opencode, and pi (no copilot hook target yet).
+  # Codex and Pi write the shared ~/.agents/skills/rex skill, which Copilot CLI
+  # and Muse also discover natively; --agent pi avoids touching ~/.claude.
   local args=()
   command -v codex >/dev/null 2>&1 && args+=(--agent codex)
   command -v pi >/dev/null 2>&1 && args+=(--agent pi)
   if ((${#args[@]} == 0)); then
-    # Write only into the shared ~/.agents/skills/rex directory.
     args+=(--agent pi)
   fi
 
