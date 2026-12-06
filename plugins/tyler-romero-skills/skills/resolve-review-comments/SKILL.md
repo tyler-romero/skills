@@ -1,6 +1,7 @@
 ---
 name: resolve-review-comments
 description: Iteratively evaluate and resolve unresolved GitHub pull-request review threads against the PR's latest commit, recommend whether each comment should be addressed, implement approved fixes, and after separate approval commit, push, reply with the commit link, and resolve the thread. Use when the user asks to address, work through, clear, or resolve review comments or PR feedback one thread at a time.
+disable-model-invocation: true
 ---
 
 # Resolve Review Comments

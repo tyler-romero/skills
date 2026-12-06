@@ -1,6 +1,7 @@
 ---
 name: chrome-cdp
 description: Launch or control a dedicated Google Chrome debugging profile through the Chrome DevTools Protocol using bundled dependency-free Node.js scripts, pausing for the user to authenticate manually before automation begins. Use when the user asks to operate a logged-in web app, inspect the DOM, take screenshots, click, type, scroll, upload files, download or save PDFs, or automate browser UI and no safer API, MCP connector, or native browser tool is available.
+disable-model-invocation: true
 ---
 
 # Chrome CDP

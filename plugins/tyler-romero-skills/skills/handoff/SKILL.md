@@ -1,6 +1,7 @@
 ---
 name: handoff
 description: Create a concise, secure handoff document so a fresh agent can continue the current task without reconstructing the conversation. Use only when the user explicitly asks for a handoff, continuation document, session transfer, or context package for another agent.
+disable-model-invocation: true
 ---
 
 # Handoff
