@@ -1,6 +1,6 @@
 {
   "name": "tyler-romero-skills",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Portable agent skills for GitHub Copilot, OpenAI Codex, Pi, and Muse",
   "author": {
     "name": "Tyler Romero",
