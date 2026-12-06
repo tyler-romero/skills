@@ -47,15 +47,15 @@ def validate_skill(path: Path) -> str:
 def main() -> int:
     try:
         copilot = load_json(PLUGIN / "plugin.json")
-        claude = load_json(PLUGIN / ".claude-plugin" / "plugin.json")
         codex = load_json(PLUGIN / ".codex-plugin" / "plugin.json")
-        shared_marketplace = load_json(ROOT / ".claude-plugin" / "marketplace.json")
+        pi_package = load_json(ROOT / "package.json")
+        copilot_marketplace = load_json(ROOT / ".github" / "plugin" / "marketplace.json")
         codex_marketplace = load_json(ROOT / ".agents" / "plugins" / "marketplace.json")
 
         for label, manifest in (
             ("Copilot", copilot),
-            ("Claude", claude),
             ("Codex", codex),
+            ("Pi", pi_package),
         ):
             require(
                 manifest.get("name") == EXPECTED_NAME, f"{label}: plugin name mismatch"
@@ -66,35 +66,38 @@ def main() -> int:
             )
 
         require(copilot.get("skills") == ["skills/"], "Copilot: skills path mismatch")
-        require(claude.get("skills") == "./skills/", "Claude: skills path mismatch")
         require(codex.get("skills") == "./skills/", "Codex: skills path mismatch")
+        require(
+            pi_package.get("pi", {}).get("skills") == [f"{EXPECTED_SOURCE}/skills"],
+            "Pi: skills path mismatch",
+        )
 
         require(
-            shared_marketplace.get("name") == EXPECTED_NAME,
-            "Claude/Copilot marketplace name mismatch",
+            copilot_marketplace.get("name") == EXPECTED_NAME,
+            "Copilot marketplace name mismatch",
         )
         require(
             codex_marketplace.get("name") == EXPECTED_NAME,
             "Codex marketplace name mismatch",
         )
 
-        shared_entry = shared_marketplace["plugins"][0]
+        copilot_entry = copilot_marketplace["plugins"][0]
         codex_entry = codex_marketplace["plugins"][0]
         require(
-            shared_entry.get("name") == EXPECTED_NAME,
-            "Claude/Copilot marketplace plugin mismatch",
+            copilot_entry.get("name") == EXPECTED_NAME,
+            "Copilot marketplace plugin mismatch",
         )
         require(
             codex_entry.get("name") == EXPECTED_NAME,
             "Codex marketplace plugin mismatch",
         )
         require(
-            shared_entry.get("version") == EXPECTED_VERSION,
-            "Claude/Copilot marketplace version mismatch",
+            copilot_entry.get("version") == EXPECTED_VERSION,
+            "Copilot marketplace version mismatch",
         )
         require(
-            shared_entry.get("source") == EXPECTED_SOURCE,
-            "Shared marketplace source mismatch",
+            copilot_entry.get("source") == EXPECTED_SOURCE,
+            "Copilot marketplace source mismatch",
         )
         require(
             codex_entry["source"].get("path") == EXPECTED_SOURCE,

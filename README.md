@@ -1,8 +1,8 @@
 # Tyler Romero Skills
 
-A portable Agent Skills repository for GitHub Copilot, Claude Code, OpenAI Codex, and Muse.
+A portable Agent Skills repository for GitHub Copilot, OpenAI Codex, Pi, and Muse.
 
-The skill content is defined once under `plugins/tyler-romero-skills/skills/`. Each host gets only the small manifest or marketplace file it needs.
+The skill content is defined once under `plugins/tyler-romero-skills/skills/`. Each host gets only the small manifest, marketplace, or package file it needs.
 
 ## How portability works
 
@@ -11,11 +11,11 @@ All four hosts support the open Agent Skills shape: a directory containing a `SK
 ```text
 .
 ├── .agents/plugins/marketplace.json           # Codex marketplace
-├── .claude-plugin/marketplace.json             # Claude + Copilot marketplace
+├── .github/plugin/marketplace.json            # GitHub Copilot marketplace
+├── package.json                               # Pi package manifest
 └── plugins/tyler-romero-skills/
-    ├── plugin.json                             # GitHub Copilot manifest
-    ├── .claude-plugin/plugin.json              # Claude Code manifest
-    ├── .codex-plugin/plugin.json               # Codex manifest
+    ├── plugin.json                            # GitHub Copilot manifest
+    ├── .codex-plugin/plugin.json              # Codex manifest
     └── skills/
         ├── chrome-cdp/                          # Control authenticated Chrome tabs
         ├── dictation-to-artifact/               # Turn dictated text into polished artifacts
@@ -39,14 +39,14 @@ The extra manifest and metadata files are additive. Hosts ignore files they do n
 
 ## Current compatibility
 
-| Host | Plugin install | Shared `SKILL.md` | Important limitation |
+| Host | Plugin / package install | Shared `SKILL.md` | Important limitation |
 | --- | --- | --- | --- |
-| GitHub Copilot CLI | Yes | Yes | Copilot plugins are currently CLI-only. Other Copilot surfaces discover repository/user skills instead. |
-| Claude Code | Yes | Yes | Plugin skills are namespaced by plugin when invoked explicitly. |
-| OpenAI Codex | Yes | Yes | Codex uses its own plugin manifest and marketplace catalog. |
+| GitHub Copilot CLI | Yes (marketplace) | Yes | Copilot plugins are currently CLI-only. Other Copilot surfaces discover repository/user skills instead. |
+| OpenAI Codex | Yes (marketplace) | Yes | Codex uses its own plugin manifest and marketplace catalog. |
+| Pi | Yes (git package) | Yes | Installed via `pi install git:github.com/tyler-romero/skills` using root `package.json`. |
 | Muse | Yes (per-skill) | Yes | Installed via `muse skills install <path> --scope user`; each `SKILL.md` is installed individually. |
 
-For GitHub Copilot coding agent or editor discovery without the CLI plugin, copy or symlink a skill folder into a supported skill location such as `.github/skills`, `.agents/skills`, or `$HOME/.copilot/skills`, depending on the surface and desired scope.
+For editors or surfaces without plugin/package support, copy or symlink a skill folder into a supported skill location such as `.agents/skills`, `.github/skills`, or `$HOME/.agents/skills`, depending on the surface and desired scope.
 
 ## Install
 
@@ -66,18 +66,17 @@ copilot plugin marketplace add tyler-romero/skills
 copilot plugin install tyler-romero-skills@tyler-romero-skills
 ```
 
-### Claude Code
-
-```text
-/plugin marketplace add tyler-romero/skills
-/plugin install tyler-romero-skills@tyler-romero-skills
-```
-
 ### OpenAI Codex
 
 ```bash
 codex plugin marketplace add tyler-romero/skills
 codex plugin add tyler-romero-skills@tyler-romero-skills
+```
+
+### Pi
+
+```bash
+pi install git:github.com/tyler-romero/skills
 ```
 
 ### Muse
@@ -92,8 +91,6 @@ done
 Alternatively import from an existing host:
 
 ```bash
-muse skills import --from claude --scope user
-# or
 muse skills import --from codex --scope user
 ```
 
@@ -107,21 +104,32 @@ Run the cross-platform updater:
 ./scripts/sync-all.sh
 ```
 
-It updates `tyler-romero-skills` wherever it is already installed. When a supported CLI is present but the plugin is missing, the script adds the `tyler-romero/skills` marketplace and installs it (for Muse, each `SKILL.md` is installed individually via `muse skills install --scope user`). Missing CLIs are reported and skipped. A real installation or update failure returns a nonzero exit code. The script requires Bash and Python 3.
+It updates `tyler-romero-skills` wherever it is already installed. When a supported CLI is present but the plugin or package is missing, the script adds the `tyler-romero/skills` marketplace (or Pi git package) and installs it (for Muse, each `SKILL.md` is installed individually via `muse skills install --scope user`). Missing CLIs are reported and skipped. A real installation or update failure returns a nonzero exit code. The script requires Bash and Python 3.
 
-The sync also installs or upgrades the maintained [`github/gh-stack`](https://github.com/github/gh-stack) GitHub CLI extension and installs its upstream `gh-stack` Agent Skill for Copilot, Claude Code, and Codex. The upstream skill remains source-tracked, so it can be refreshed without vendoring it into this repository.
+Third-party standalone skills are installed once into the shared `~/.agents/skills/` directory — discovered natively by Codex, GitHub Copilot CLI, Pi, and Muse — rather than vendored or duplicated per host.
 
-To install the dependency manually instead:
+The sync installs or upgrades the maintained [`github/gh-stack`](https://github.com/github/gh-stack) GitHub CLI extension and installs its upstream `gh-stack` Agent Skill into `~/.agents/skills/`:
 
 ```bash
 gh extension install github/gh-stack
+gh skill install github/gh-stack gh-stack --agent codex --scope user --force
+```
 
-for agent in github-copilot claude-code codex; do
-  gh skill install github/gh-stack gh-stack --agent "$agent" --scope user --force
-done
+The sync also installs Jane Street's [`socratic-tutor`](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor) Agent Skill from `janestreet/agent_skills` into `~/.agents/skills/`:
+
+```bash
+gh skill install janestreet/agent_skills socratic-tutor --agent codex --scope user --force
 ```
 
 The `gh skill` command is currently a GitHub CLI preview feature.
+
+The sync also installs or updates [Rex](https://www.superlogical.com/rex)'s built-in `rex` Agent Skill and session-start hooks via `rex skill setup` when the `rex` CLI is installed, without vendoring it:
+
+```bash
+rex skill setup --agent codex --agent pi
+```
+
+This writes the version-matched stub skill once into `~/.agents/skills/rex` (discovered by Codex, GitHub Copilot CLI, Pi, and Muse) and configures hooks for Codex when installed.
 
 ## Run the smoke test
 
@@ -141,9 +149,9 @@ token: violet-otter
 
 Explicit invocation is host-specific:
 
-- Claude Code: `/tyler-romero-skills:portable-smoke-test Run for violet-otter.`
 - Codex: `Use $portable-smoke-test to run for violet-otter.`
 - Copilot CLI: select the skill with `/skills` or ask with the natural trigger above.
+- Pi: `/skill:portable-smoke-test Run for violet-otter.`
 - Muse: skills are auto-discovered; ask naturally or check `muse skills list`.
 
 ## Add another skill
@@ -178,11 +186,10 @@ python3 scripts/validate.py
 
 ## Research notes
 
-- [GitHub Copilot agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) use the Agent Skills format and document per-surface discovery locations.
-- [GitHub Copilot plugin creation](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-creating) supports a shared `skills/` directory and can discover `.claude-plugin/marketplace.json`.
-- [Claude Code skills](https://code.claude.com/docs/en/skills) use `SKILL.md` and support personal, project, plugin, and managed locations.
-- [Claude Code plugins](https://code.claude.com/docs/en/plugins) use `.claude-plugin/plugin.json`; [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) use `.claude-plugin/marketplace.json`.
-- [OpenAI Codex skills](https://developers.openai.com/codex/build-skills) use `SKILL.md`; [Codex plugins](https://developers.openai.com/codex/build-plugins) use `.codex-plugin/plugin.json` and a Codex marketplace catalog.
+- [GitHub Copilot agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) use the Agent Skills format and discover `~/.agents/skills/` natively.
+- [GitHub Copilot plugin marketplaces](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-marketplace) use `.github/plugin/marketplace.json` and `plugin.json` with a shared `skills/` directory.
+- [OpenAI Codex skills](https://developers.openai.com/codex/build-skills) use `SKILL.md`; [Codex plugins](https://developers.openai.com/codex/build-plugins) use `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`.
+- Pi packages declare skill paths under `"pi": { "skills": [...] }` in root `package.json` and also discover `~/.agents/skills/` natively.
 - The common skill format is documented by the [Agent Skills specification](https://agentskills.io/specification).
 
 ## Design choice

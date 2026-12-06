@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-# Synchronize tyler-romero-skills across Codex, GitHub Copilot, Claude Code, and Muse.
+# Synchronize tyler-romero-skills across Codex, GitHub Copilot, Pi, and Muse.
 # For each available CLI, update an existing installation or add the
-# tyler-romero/skills marketplace and install the plugin (or skills) when missing.
+# tyler-romero/skills marketplace/package and install when missing.
 # Skip unavailable CLIs and exit nonzero if any installation or update fails.
 
 set -u
@@ -11,7 +11,9 @@ plugin_name="tyler-romero-skills"
 marketplace="tyler-romero-skills"
 marketplace_source="tyler-romero/skills"
 plugin_id="${plugin_name}@${marketplace}"
+pi_package_source="git:github.com/${marketplace_source}"
 gh_stack_repo="github/gh-stack"
+socratic_tutor_repo="janestreet/agent_skills"
 failures=0
 
 skip() {
@@ -103,40 +105,26 @@ sync_copilot() {
   fi
 }
 
-sync_claude() {
-  command -v claude >/dev/null 2>&1 || { skip Claude 'CLI not installed'; return; }
-  command -v python3 >/dev/null 2>&1 || { fail Claude 'python3 is required'; return; }
+sync_pi() {
+  command -v pi >/dev/null 2>&1 || { skip Pi 'CLI not installed'; return; }
 
-  local installed scope marketplaces has_marketplace
-  installed="$(claude plugin list --json 2>/dev/null)" || { fail Claude; return; }
-  scope="$(python3 -c '
-import json, sys
-plugins = json.load(sys.stdin)
-print(next((plugin.get("scope", "") for plugin in plugins if plugin.get("id") == sys.argv[1]), ""))
-' "$plugin_id" <<<"$installed")" || { fail Claude; return; }
-  if [[ -z "$scope" ]]; then
-    marketplaces="$(claude plugin marketplace list --json 2>/dev/null)" || { fail Claude; return; }
-    has_marketplace="$(json_contains name "$marketplace" <<<"$marketplaces")" || { fail Claude; return; }
-    if [[ "$has_marketplace" == yes ]]; then
-      claude plugin marketplace update "$marketplace" || { fail Claude; return; }
+  local installed
+  installed="$(pi list 2>/dev/null)" || { fail Pi; return; }
+  if printf '%s\n' "$installed" | grep -Fq "$pi_package_source"; then
+    printf '[Pi] updating %s\n' "$pi_package_source"
+    if pi update "$pi_package_source"; then
+      printf '[Pi] updated\n'
     else
-      claude plugin marketplace add "$marketplace_source" || { fail Claude; return; }
-    fi
-
-    printf '[Claude] installing %s at user scope\n' "$plugin_id"
-    if claude plugin install --scope user "$plugin_id"; then
-      printf '[Claude] installed; restart Claude Code to apply\n'
-    else
-      fail Claude
+      fail Pi
     fi
     return
   fi
 
-  printf '[Claude] updating %s at %s scope\n' "$plugin_id" "$scope"
-  if claude plugin update --scope "$scope" "$plugin_id"; then
-    printf '[Claude] updated; restart Claude Code to apply\n'
+  printf '[Pi] installing %s\n' "$pi_package_source"
+  if pi install "$pi_package_source"; then
+    printf '[Pi] installed\n'
   else
-    fail Claude
+    fail Pi
   fi
 }
 
@@ -170,6 +158,30 @@ sync_muse() {
   fi
 }
 
+has_shared_agents_host() {
+  command -v codex >/dev/null 2>&1 \
+    || command -v copilot >/dev/null 2>&1 \
+    || command -v pi >/dev/null 2>&1 \
+    || command -v muse >/dev/null 2>&1
+}
+
+install_upstream_skill() {
+  local repo="$1" skill="$2"
+  if ! has_shared_agents_host; then
+    skip "$skill" 'no supported host CLI installed'
+    return
+  fi
+
+  # --agent codex --scope user writes to ~/.agents/skills/<skill>, which Codex,
+  # GitHub Copilot CLI, Pi, and Muse all discover natively.
+  printf '[%s] installing maintained upstream skill into ~/.agents/skills\n' "$skill"
+  if gh skill install "$repo" "$skill" --agent codex --scope user --force; then
+    printf '[%s] synced\n' "$skill"
+  else
+    fail "$skill"
+  fi
+}
+
 sync_gh_stack() {
   command -v gh >/dev/null 2>&1 || { skip gh-stack 'GitHub CLI not installed'; return; }
 
@@ -181,29 +193,40 @@ sync_gh_stack() {
     gh extension install "$gh_stack_repo" || { fail gh-stack; return; }
   fi
 
-  local target agent cli
-  for target in github-copilot:copilot claude-code:claude codex:codex; do
-    agent="${target%%:*}"
-    cli="${target##*:}"
-    command -v "$cli" >/dev/null 2>&1 || {
-      skip "gh-stack/$agent" 'host CLI not installed'
-      continue
-    }
+  install_upstream_skill "$gh_stack_repo" gh-stack
+}
 
-    printf '[gh-stack/%s] installing maintained upstream skill\n' "$agent"
-    if gh skill install "$gh_stack_repo" gh-stack --agent "$agent" --scope user --force; then
-      printf '[gh-stack/%s] synced\n' "$agent"
-    else
-      fail "gh-stack/$agent"
-    fi
-  done
+sync_socratic_tutor() {
+  command -v gh >/dev/null 2>&1 || { skip socratic-tutor 'GitHub CLI not installed'; return; }
+  install_upstream_skill "$socratic_tutor_repo" socratic-tutor
+}
+
+sync_rex() {
+  command -v rex >/dev/null 2>&1 || { skip rex 'CLI not installed'; return; }
+
+  local args=()
+  command -v codex >/dev/null 2>&1 && args+=(--agent codex)
+  command -v pi >/dev/null 2>&1 && args+=(--agent pi)
+  if ((${#args[@]} == 0)); then
+    # Write only into the shared ~/.agents/skills/rex directory.
+    args+=(--agent pi)
+  fi
+
+  printf '[rex] installing maintained upstream skill and hooks\n'
+  if rex skill setup "${args[@]}"; then
+    printf '[rex] synced\n'
+  else
+    fail rex
+  fi
 }
 
 sync_codex
 sync_copilot
-sync_claude
+sync_pi
 sync_muse
 sync_gh_stack
+sync_socratic_tutor
+sync_rex
 
 if ((failures > 0)); then
   printf 'Finished with %d failed update(s).\n' "$failures" >&2

@@ -1,19 +1,19 @@
 {
   "name": "tyler-romero-skills",
   "version": "0.13.0",
-  "description": "Portable agent skills shared across GitHub Copilot, Claude Code, and Codex",
+  "description": "Portable agent skills for GitHub Copilot, OpenAI Codex, Pi, and Muse",
   "author": {
     "name": "Tyler Romero",
     "url": "https://github.com/tyler-romero"
   },
   "repository": "https://github.com/tyler-romero/skills",
   "license": "Apache-2.0",
-  "keywords": ["agent-skills", "copilot", "claude", "codex"],
+  "keywords": ["agent-skills", "copilot", "codex", "pi"],
   "skills": "./skills/",
   "interface": {
     "displayName": "Tyler Romero Skills",
     "shortDescription": "Portable skills for coding agents",
-    "longDescription": "A shared collection of Agent Skills that can be installed in GitHub Copilot, Claude Code, and OpenAI Codex.",
+    "longDescription": "A shared collection of Agent Skills that can be installed in GitHub Copilot, OpenAI Codex, Pi, and Muse.",
     "developerName": "Tyler Romero",
     "category": "Productivity",
     "capabilities": ["Skills"],
