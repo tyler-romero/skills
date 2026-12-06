@@ -172,10 +172,12 @@ install_upstream_skill() {
     return
   fi
 
-  # --agent codex --scope user writes to ~/.agents/skills/<skill>, which Codex,
-  # GitHub Copilot CLI, Pi, and Muse all discover natively.
+  # Install directly into ~/.agents/skills/<skill>, which Codex, GitHub Copilot
+  # CLI, Pi, and Muse all discover natively (avoids gh CLI versions where
+  # --agent codex --scope user targets ~/.codex/skills instead).
   printf '[%s] installing maintained upstream skill into ~/.agents/skills\n' "$skill"
-  if gh skill install "$repo" "$skill" --agent codex --scope user --force; then
+  mkdir -p "$HOME/.agents/skills"
+  if gh skill install "$repo" "$skill" --dir "$HOME/.agents/skills" --force; then
     printf '[%s] synced\n' "$skill"
   else
     fail "$skill"

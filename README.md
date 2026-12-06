@@ -112,13 +112,13 @@ The sync installs or upgrades the maintained [`github/gh-stack`](https://github.
 
 ```bash
 gh extension install github/gh-stack
-gh skill install github/gh-stack gh-stack --agent codex --scope user --force
+gh skill install github/gh-stack gh-stack --dir "$HOME/.agents/skills" --force
 ```
 
 The sync also installs Jane Street's [`socratic-tutor`](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor) Agent Skill from `janestreet/agent_skills` into `~/.agents/skills/`:
 
 ```bash
-gh skill install janestreet/agent_skills socratic-tutor --agent codex --scope user --force
+gh skill install janestreet/agent_skills socratic-tutor --dir "$HOME/.agents/skills" --force
 ```
 
 The `gh skill` command is currently a GitHub CLI preview feature.
