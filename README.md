@@ -126,10 +126,10 @@ The `gh skill` command is currently a GitHub CLI preview feature.
 The sync also installs or updates [Rex](https://www.superlogical.com/rex)'s built-in `rex` Agent Skill and session-start hooks via `rex skill setup` when the `rex` CLI is installed, without vendoring it:
 
 ```bash
-rex skill setup --agent codex --agent pi
+rex skill setup --session-naming --agent codex --agent pi
 ```
 
-This writes the version-matched stub skill once into `~/.agents/skills/rex` (discovered by Codex, GitHub Copilot CLI, Pi, and Muse) and configures hooks for Codex when installed.
+This writes the version-matched stub skill once into `~/.agents/skills/rex` (discovered by Codex, GitHub Copilot CLI, Pi, and Muse), enables automatic Rex session naming, and configures hooks for Codex when installed.
 
 ## Run the smoke test
 

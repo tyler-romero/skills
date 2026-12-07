@@ -217,7 +217,7 @@ sync_rex() {
   fi
 
   printf '[rex] installing maintained upstream skill and hooks\n'
-  if rex skill setup "${args[@]}"; then
+  if rex skill setup --session-naming "${args[@]}"; then
     printf '[rex] synced\n'
   else
     fail rex
