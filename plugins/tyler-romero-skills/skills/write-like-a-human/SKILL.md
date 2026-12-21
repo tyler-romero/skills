@@ -1,6 +1,6 @@
 ---
 name: write-like-a-human
-description: Write or edit prose for natural human comprehension by avoiding the over-compressed syntax and grammatical habits of frontier LLMs identified in Clark, Martin, and Mahowald (arXiv:2610.29162). Use when asked to write like a human, humanize or de-AI writing, make AI-generated text easier to read, or edit out LLM phrasing and excessive information density.
+description: Write, humanize, or de-AI prose for natural readability by removing over-compressed LLM syntax, filler phrasing, and excessive information density.
 ---
 
 # Write Like a Human

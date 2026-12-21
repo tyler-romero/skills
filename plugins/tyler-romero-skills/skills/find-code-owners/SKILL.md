@@ -1,6 +1,6 @@
 ---
 name: find-code-owners
-description: Identify likely code owners, maintainers, domain experts, or reviewers for files and changes using Git history, recency, commit frequency, and cross-file coverage. Use when the user asks who owns code, who knows a file or directory, who should review a change, who a good owner would be, or whom to add to CODEOWNERS or OWNERS.
+description: Identify code owners, domain experts, reviewers, or CODEOWNERS/OWNERS candidates for files and changes using Git history, recency, and commit patterns.
 ---
 
 # Find Code Owners

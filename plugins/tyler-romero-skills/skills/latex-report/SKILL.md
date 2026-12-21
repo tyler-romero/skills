@@ -1,6 +1,6 @@
 ---
 name: latex-report
-description: "Create polished LaTeX reports, technical reports, whitepapers, research papers, and research summaries with compiled PDFs. Use when the user asks to write, structure, typeset, compile, render, or visually verify a professional long-form document. Default to a modern single-column ML-paper style when no venue or brand format is specified, while adapting the structure and styling to the actual content."
+description: "Write, typeset, compile, and visually verify polished LaTeX reports, whitepapers, research papers, and technical summaries as PDFs."
 ---
 
 # LaTeX Report

@@ -1,6 +1,6 @@
 ---
 name: hunk
-description: Open relevant git changes in Hunk inside a new Rex pane beside the agent for interactive terminal code review, and collaborate via live Hunk session commands. Use when the user invokes /hunk or /skill:hunk, or asks to open changes in Hunk, review diffs in Hunk beside the agent, walk through a Hunk review, or read/reply to Hunk comments.
+description: Open git changes in Hunk in a side Rex pane for interactive terminal code review, and collaborate via live Hunk commands and review comments.
 ---
 # hunk (Rex Review Pane + Live Session)
 

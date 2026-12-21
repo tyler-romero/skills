@@ -1,6 +1,6 @@
 ---
 name: excalidraw-diagrams
-description: "Create, edit, render, and visually verify hand-drawn Excalidraw diagrams (.excalidraw + .png), responsive mobile diagram variants (<name>-mobile.{excalidraw,png}), and animated Excalidraw GIFs (.gif). Use when asked to create or update Excalidraw diagrams, conceptual architecture figures, multi-panel plots, computational graphs, or animated Excalidraw figures in any repository or document."
+description: "Create, edit, render, and visually verify Excalidraw diagrams (.excalidraw + .png), mobile variants, and animated GIFs for architecture, plots, or concept figures."
 ---
 
 # Excalidraw Diagrams & Animated GIFs

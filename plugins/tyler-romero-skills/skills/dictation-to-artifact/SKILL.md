@@ -1,6 +1,6 @@
 ---
 name: dictation-to-artifact
-description: Turn plain-text dictation, speech-to-text transcripts, brain dumps, or rambling notes into a faithful cleaned version, polished prompt, document, report, plan, brief, message, notes, or other user-specified artifact. Use automatically when speech-like or stream-of-consciousness text is paired with requests such as "clean this up," "edit this dictation," "make this coherent," "organize these thoughts," "structure this," "turn this into a prompt," "turn this into a report," "turn this into a document," or similar requests to clean, edit, organize, structure, or convert dictated text. Do not trigger for code cleanup or ordinary polished prose unless the input is clearly dictation-like or the user explicitly names this skill.
+description: Turn speech-to-text dictation, transcripts, or rambling notes into a clean version, prompt, doc, or plan. Not for code cleanup or ordinary polished prose.
 ---
 
 # Dictation to Artifact
