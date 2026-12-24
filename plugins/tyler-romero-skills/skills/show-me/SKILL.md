@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts.
+description: Explain topics visually with concise diagrams, code sketches, HTML artifacts, or rendered visuals in a Rex side viewer.
 ---
 
 # Show Me
@@ -131,3 +131,30 @@ function expandSkill(command: string): string {
 - Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question.
 
 You may use one of these, you may use several, it is unlikely you will use all of them. Use your judgement and don't overwhelm the user.
+
+## Rendered visuals in Rex (`scripts/render.mjs`)
+
+When a rendered visual—a Mermaid diagram, custom SVG, or styled HTML diagram, chart, or comparison—is clearer than ASCII, render it to a crisp 2x PNG with `node <skill_dir>/scripts/render.mjs` (zero-dependency Node >= 22 script using headless Chrome CDP).
+
+When `$REX_BLOCK` is set, `render.mjs` automatically opens or updates the shared Rex Quick-Look viewer pane (`com.superlogical.viewer.file`) beside the terminal as a per-window slide deck (re-rendering the same `--id` replaces that slide in place with a fresh versioned filename).
+
+```bash
+# Pipe Mermaid directly into a named slide in the window deck
+node <skill_dir>/scripts/render.mjs --id request-flow --title "Request Flow" <<'EOF'
+flowchart LR
+  User -->|request| API[API Gateway]
+  API -->|query| DB[(Postgres)]
+  API -->|publish| Bus[[Event Bus]]
+EOF
+
+# Render an HTML or SVG file (light theme), or iterate on an existing --id
+node <skill_dir>/scripts/render.mjs --id comparison --theme light /tmp/comparison.html
+
+# Inspect or reset the current window's slide deck
+node <skill_dir>/scripts/render.mjs --list
+node <skill_dir>/scripts/render.mjs --clear
+```
+
+- Keep visuals compact (~800–1000px wide, default `--width 1000`) so labels stay legible in a 50% Rex split pane.
+- For dense diagrams or custom HTML/SVG layouts, inspect the rendered PNG path returned in stdout JSON with `read` to catch overlaps, clipping, or awkward wrapping before presenting it.
+- Outside Rex (when `$REX_BLOCK` is unset), keep the existing HTML artifact / browser workflow—or pass `--no-show -o /path/to/out.png` to save a standalone PNG.
