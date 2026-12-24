@@ -23,7 +23,6 @@ All four hosts support the open Agent Skills shape: a directory containing a `SK
         ├── find-code-owners/                    # Rank owners from Git history
         ├── grill-me/                            # Stress-test plans and designs
         ├── handoff/                             # Prepare work for a fresh agent
-        ├── hunk/                                # Open git diffs in Hunk beside the agent via Rex
         ├── latex-report/                        # Create polished LaTeX reports and papers
         ├── local-code-review/                   # Review without modifying a PR
         ├── portable-smoke-test/                 # Verify cross-host loading
